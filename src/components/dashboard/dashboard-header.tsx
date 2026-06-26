@@ -2,7 +2,14 @@
 
 import Link from "next/link";
 import { signOut } from "next-auth/react";
-import { Bookmark, LogOut, PenLine, PlusCircle, UserPen } from "lucide-react";
+import {
+  Bookmark,
+  LogOut,
+  PenLine,
+  PlusCircle,
+  ShieldCheck,
+  UserPen,
+} from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
@@ -92,6 +99,12 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
                 <Bookmark className="size-4" />
                 Bookmarks
               </DropdownMenuItem>
+              {user.role === "ADMIN" ? (
+                <DropdownMenuItem render={<Link href="/admin" />}>
+                  <ShieldCheck className="size-4" />
+                  Admin
+                </DropdownMenuItem>
+              ) : null}
               <DropdownMenuSeparator />
               <DropdownMenuItem
                 variant="destructive"

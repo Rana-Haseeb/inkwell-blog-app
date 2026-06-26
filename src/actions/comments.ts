@@ -8,8 +8,10 @@ import { ActionResult, fail, failFromZod, ok } from "@/lib/action-result";
 import {
   createCommentSchema,
   updateCommentSchema,
+  deleteCommentSchema,
 } from "@/lib/validations/post";
 import { createNotification } from "@/lib/notifications";
+import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 import type { CommentDTO } from "@/lib/dto";
 
 /**
@@ -22,6 +24,10 @@ export async function createComment(
   const user = await getCurrentUser();
   if (!user) {
     return fail("You must be signed in to comment.");
+  }
+
+  if (!checkRateLimit(`comment:${user.id}`, RATE_LIMITS.comment).success) {
+    return fail("You're commenting too fast. Please wait a moment.");
   }
 
   // Guard against an orphaned session whose user row no longer exists.
@@ -175,4 +181,46 @@ export async function updateComment(
     updatedAt: comment.updatedAt,
     author: comment.user,
   });
+}
+
+// ---------------------------------------------------------------------------
+// deleteComment
+// ---------------------------------------------------------------------------
+
+/**
+ * Delete a comment. Allowed for the comment's author OR an admin (moderation).
+ * Replies are removed too via the schema's cascading self-relation.
+ */
+export async function deleteComment(
+  input: unknown,
+): Promise<ActionResult<{ id: string }>> {
+  const user = await getCurrentUser();
+  if (!user) {
+    return fail("You must be signed in.");
+  }
+
+  const parsed = deleteCommentSchema.safeParse(input);
+  if (!parsed.success) {
+    return failFromZod(parsed.error);
+  }
+
+  const existing = await prisma.comment.findUnique({
+    where: { id: parsed.data.commentId },
+    select: { id: true, userId: true, post: { select: { slug: true } } },
+  });
+
+  if (!existing) {
+    return fail("Comment not found.");
+  }
+
+  if (existing.userId !== user.id && user.role !== "ADMIN") {
+    return fail("You are not allowed to delete this comment.");
+  }
+
+  await prisma.comment.delete({ where: { id: existing.id } });
+
+  revalidatePath(`/posts/${existing.post.slug}`);
+  revalidatePath("/admin/comments");
+
+  return ok({ id: existing.id });
 }

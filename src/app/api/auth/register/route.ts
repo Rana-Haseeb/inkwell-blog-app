@@ -4,11 +4,27 @@ import { hash } from "bcryptjs";
 
 import { prisma } from "@/lib/prisma";
 import { registerSchema } from "@/lib/validations/auth";
+import { checkRateLimit, RATE_LIMITS, retryAfterText } from "@/lib/rate-limit";
 
 /** Cost factor for bcrypt. 12 is a sensible production default. */
 const BCRYPT_ROUNDS = 12;
 
 export async function POST(request: Request) {
+  // Throttle sign-ups per client IP to blunt automated account creation.
+  const ip =
+    request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ||
+    request.headers.get("x-real-ip") ||
+    "unknown";
+  const limit = checkRateLimit(`register:${ip}`, RATE_LIMITS.register);
+  if (!limit.success) {
+    return NextResponse.json(
+      {
+        error: `Too many sign-up attempts. Try again in ${retryAfterText(limit.retryAfterMs)}.`,
+      },
+      { status: 429 },
+    );
+  }
+
   let body: unknown;
   try {
     body = await request.json();

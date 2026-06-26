@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth-helpers";
 import { ActionResult, fail, failFromZod, ok } from "@/lib/action-result";
 import { postTargetSchema } from "@/lib/validations/post";
 import { createNotification, removeNotification } from "@/lib/notifications";
+import { checkRateLimit, RATE_LIMITS } from "@/lib/rate-limit";
 
 // ---------------------------------------------------------------------------
 // toggleLike
@@ -18,6 +19,10 @@ export async function toggleLike(
   const user = await getCurrentUser();
   if (!user) {
     return fail("You must be signed in to like a post.");
+  }
+
+  if (!checkRateLimit(`like:${user.id}`, RATE_LIMITS.like).success) {
+    return fail("You're doing that too quickly. Please slow down.");
   }
 
   // Guard against an orphaned session whose user row no longer exists.

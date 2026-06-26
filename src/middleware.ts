@@ -16,5 +16,5 @@ export const config = {
    * `/dashboard/edit`, and any nested routes). Public feed pages are not
    * matched here, so they remain accessible to unauthenticated guests.
    */
-  matcher: ["/dashboard/:path*"],
+  matcher: ["/dashboard/:path*", "/admin/:path*"],
 };

@@ -100,7 +100,20 @@ export const updateCommentSchema = z.object({
     .max(2000, "Comment must be at most 2000 characters"),
 });
 
+export const deleteCommentSchema = z.object({
+  commentId: z.string().min(1, "Comment id is required"),
+});
+
 export const followTargetSchema = z.object({
+  userId: z.string().min(1, "User id is required"),
+});
+
+export const setUserRoleSchema = z.object({
+  userId: z.string().min(1, "User id is required"),
+  role: z.enum(["USER", "ADMIN"]),
+});
+
+export const userTargetSchema = z.object({
   userId: z.string().min(1, "User id is required"),
 });
 

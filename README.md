@@ -28,6 +28,14 @@
 - **Role-based access** (`USER` / `ADMIN`) with route protection via middleware
 - **Full profile management** — edit name, bio, avatar, and change password
 - Sessions backed by **JWT** (Auth.js v5 / NextAuth)
+- **Rate limiting** on registration, commenting, and liking to curb abuse
+
+### 🛡️ Admin Dashboard
+- A protected **`/admin`** area, gated by the `ADMIN` role (middleware + server-side checks)
+- **Overview** of platform stats (users, posts, comments, likes)
+- **User management** — promote/demote roles and remove accounts
+- **Post moderation** — unpublish or delete any post
+- **Comment moderation** — remove any comment
 
 ### ✍️ Writing & Publishing
 - **Rich-text editor** (TipTap) — headings, lists, links, and inline images
@@ -169,8 +177,7 @@ Inkwell deploys cleanly to [**Vercel**](https://vercel.com/new):
 
 Ideas on deck for future iterations:
 - 🤖 AI writing assistant (titles, summaries, content suggestions)
-- 🛡️ Admin moderation dashboard
-- 📧 Password reset & email verification
+- 📧 Password reset & email verification (via Resend)
 - 📊 Post analytics with charts
 
 ## 📄 License

@@ -10,8 +10,9 @@ import Google from "next-auth/providers/google";
  * instead, which spreads this config and runs in the Node runtime.
  */
 
-/** Paths that require an authenticated "creator" session. */
-const PROTECTED_PREFIXES = ["/dashboard"];
+/** Paths that require an authenticated session. (Admin role is additionally
+ *  enforced in the /admin layout, which runs on the Node runtime.) */
+const PROTECTED_PREFIXES = ["/dashboard", "/admin"];
 
 export const authConfig = {
   // Auth.js v5 reads AUTH_SECRET by default; this project uses NEXTAUTH_SECRET.
