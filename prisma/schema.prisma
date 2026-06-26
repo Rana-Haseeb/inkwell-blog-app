@@ -1,0 +1,150 @@
+// Prisma schema for the Blog application.
+// Docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  USER
+  ADMIN
+}
+
+// ---------------------------------------------------------------------------
+// Models
+// ---------------------------------------------------------------------------
+
+/// Application user. `passwordHash` is null for accounts created via OAuth
+/// (e.g. Google), where authentication is delegated to the provider.
+model User {
+  id           String  @id @default(cuid())
+  email        String  @unique
+  name         String?
+  bio          String? // short profile bio
+  image        String? // avatar URL
+  passwordHash String? // null for OAuth-only accounts
+  role         Role    @default(USER)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  posts     Post[]
+  comments  Comment[]
+  likes     Like[]
+  bookmarks Bookmark[]
+
+  @@index([email])
+}
+
+/// A blog post authored by a User. `content` stores the serialized TipTap
+/// document as JSON-encoded text.
+model Post {
+  id         String  @id @default(cuid())
+  title      String
+  slug       String  @unique
+  content    String // TipTap JSON document, serialized as text
+  summary    String?
+  published  Boolean @default(false)
+  coverImage String? // cover image URL
+  viewCount  Int     @default(0)
+  readTime   Int     @default(1) // estimated reading time, in minutes
+
+  authorId String
+  author   User   @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relations
+  comments  Comment[]
+  likes     Like[]
+  bookmarks Bookmark[]
+  tags      Tag[]      @relation("PostTags")
+
+  @@index([authorId])
+  @@index([slug])
+  @@index([published, createdAt])
+}
+
+/// A topic tag. Posts and tags form an implicit many-to-many relation; the
+/// join table is managed by Prisma.
+model Tag {
+  id   String @id @default(cuid())
+  name String @unique
+  slug String @unique
+
+  posts Post[] @relation("PostTags")
+
+  createdAt DateTime @default(now())
+
+  @@index([slug])
+}
+
+/// A comment on a Post. Supports threaded replies via the self-relation
+/// (`parentId` -> `parent`).
+model Comment {
+  id      String @id @default(cuid())
+  content String
+
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  // Self-relation for nested / threaded replies.
+  parentId String?
+  parent   Comment?  @relation("CommentReplies", fields: [parentId], references: [id], onDelete: Cascade)
+  replies  Comment[] @relation("CommentReplies")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([postId])
+  @@index([userId])
+  @@index([parentId])
+}
+
+/// A "like" relationship between a User and a Post. The compound unique
+/// constraint guarantees a user can like a given post at most once.
+model Like {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
+  @@index([postId])
+}
+
+/// A bookmark relationship between a User and a Post. The compound unique
+/// constraint guarantees a user can bookmark a given post at most once.
+model Bookmark {
+  id String @id @default(cuid())
+
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@unique([userId, postId])
+  @@index([postId])
+}

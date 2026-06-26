@@ -1,36 +1,184 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+<div align="center">
 
-## Getting Started
+# ✒️ Inkwell
 
-First, run the development server:
+### A modern, full-stack blogging platform — write, publish, and discover stories.
 
+[![Next.js](https://img.shields.io/badge/Next.js-15-black?logo=next.js&logoColor=white)](https://nextjs.org/)
+[![React](https://img.shields.io/badge/React-19-149ECA?logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![Prisma](https://img.shields.io/badge/Prisma-7-2D3748?logo=prisma&logoColor=white)](https://www.prisma.io/)
+[![PostgreSQL](https://img.shields.io/badge/PostgreSQL-336791?logo=postgresql&logoColor=white)](https://www.postgresql.org/)
+[![Tailwind CSS](https://img.shields.io/badge/Tailwind-4-38BDF8?logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
+[![Auth.js](https://img.shields.io/badge/Auth.js-v5-purple?logo=auth0&logoColor=white)](https://authjs.dev/)
+
+</div>
+
+---
+
+**Inkwell** is a production-grade blog platform built on the Next.js 15 App Router. It pairs a polished writing experience (a rich-text editor, cover images, tags, drafts) with everything a reader expects — infinite-scroll feeds, search, threaded comments, likes, bookmarks, and author profiles — all wrapped in a fast, fully responsive, dark-mode-ready UI.
+
+> Built end-to-end with React Server Components, Server Actions, and a type-safe data layer — no separate REST/GraphQL API needed.
+
+## ✨ Features
+
+### 🔐 Authentication & Accounts
+- **Email + password** sign-up and login with hashed credentials (bcrypt)
+- **Google OAuth** one-click sign-in
+- **Role-based access** (`USER` / `ADMIN`) with route protection via middleware
+- **Full profile management** — edit name, bio, avatar, and change password
+- Sessions backed by **JWT** (Auth.js v5 / NextAuth)
+
+### ✍️ Writing & Publishing
+- **Rich-text editor** (TipTap) — headings, lists, links, and inline images
+- **Cover image & in-editor uploads** powered by UploadThing
+- **Tags** with a chip-style input (auto-created and reused)
+- **Draft → Publish** workflow with a live status toggle
+- Automatic **slug generation** and **reading-time** estimation
+- Author/admin-scoped **edit & delete** authorization
+
+### 📚 Reading & Discovery
+- **Infinite-scroll feed** with cursor-based pagination
+- **Search** across titles and summaries
+- **Tag filter pages** (`/blog/tag/[slug]`) for browsing by topic
+- **Related stories** — same-tag / same-author suggestions on every post
+- **Table of contents** + **reading-progress bar** generated from post headings
+- **Public author profiles** (`/author/[id]`) with bio and published work
+
+### 💬 Engagement
+- **Likes** and **bookmarks** with optimistic UI updates
+- A personal **Bookmarks** page to save stories for later
+- **Threaded comments** with nested replies
+- **View counter** per post
+- **Share buttons** — X, LinkedIn, and copy-link
+
+### 🎨 Experience
+- **Light / Dark / System** theme switching (next-themes)
+- Fully **responsive** across mobile, tablet, and desktop
+- Accessible UI built on **shadcn/ui** (Base UI primitives)
+- **Toast** notifications (Sonner), graceful loading / error / not-found states
+- **SEO-ready** — per-page metadata, Open Graph, and Twitter cards
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+| --- | --- |
+| **Framework** | [Next.js 15](https://nextjs.org/) (App Router, RSC, Server Actions) |
+| **Language** | [TypeScript](https://www.typescriptlang.org/) · [React 19](https://react.dev/) |
+| **Database** | [PostgreSQL](https://www.postgresql.org/) via [Prisma 7](https://www.prisma.io/) (driver adapters) |
+| **Auth** | [Auth.js v5 / NextAuth](https://authjs.dev/) (Credentials + Google) |
+| **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) · [shadcn/ui](https://ui.shadcn.com/) (Base UI) |
+| **Editor** | [TipTap](https://tiptap.dev/) |
+| **Uploads** | [UploadThing](https://uploadthing.com/) |
+| **Validation** | [Zod v4](https://zod.dev/) |
+| **Notifications** | [Sonner](https://sonner.emilkowal.ski/) |
+
+## 🚀 Getting Started
+
+### Prerequisites
+- **Node.js 18.18+**
+- A **PostgreSQL** database (local, or a hosted provider like [Neon](https://neon.tech) / [Supabase](https://supabase.com))
+
+### 1. Clone & install
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/<your-username>/inkwell-blog.git
+cd inkwell-blog
+npm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure environment
+Copy the example file and fill in your own values:
+```bash
+cp .env.example .env
+```
+See [`.env.example`](.env.example) for every variable you need:
+- `DATABASE_URL` — your PostgreSQL connection string
+- `NEXTAUTH_SECRET` — generate with `openssl rand -base64 32`
+- `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` — from the [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
+- `UPLOADTHING_TOKEN` — from your [UploadThing dashboard](https://uploadthing.com/dashboard)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### 3. Set up the database
+```bash
+npm run db:migrate   # apply migrations
+npm run db:seed      # seed demo users, posts, and tags
+```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+### 4. Run the dev server
+```bash
+npm run dev
+```
+Open **[http://localhost:3000](http://localhost:3000)** 🎉
 
-## Learn More
+### 🔑 Demo credentials
+After seeding, sign in with:
 
-To learn more about Next.js, take a look at the following resources:
+| Email | Password | Role |
+| --- | --- | --- |
+| `alice@example.com` | `password123` | Admin |
+| `bob@example.com` | `password123` | User |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## 📜 Available Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Script | Description |
+| --- | --- |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run start` | Run the production server |
+| `npm run lint` | Lint with ESLint |
+| `npm run db:migrate` | Create & apply a migration (dev) |
+| `npm run db:seed` | Seed the database with demo data (idempotent) |
+| `npm run db:studio` | Open Prisma Studio (visual DB browser) |
+| `npm run db:reset` | Drop, re-migrate, and re-seed the database |
 
-## Deploy on Vercel
+## 🗂️ Project Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/
+├── actions/            # Server Actions (posts, comments, engagement, profile)
+├── app/
+│   ├── (auth)/         # Login & register (route group)
+│   ├── api/            # Auth.js & UploadThing route handlers
+│   ├── author/[id]/    # Public author profiles
+│   ├── blog/           # Feed, post detail, search, tag pages
+│   └── dashboard/      # Create/edit posts, bookmarks, profile (protected)
+├── components/         # UI, editor, blog, dashboard & auth components
+├── lib/                # Prisma client, auth helpers, validations, utils
+├── types/              # Shared TypeScript types
+├── auth.ts             # Auth.js configuration
+└── middleware.ts       # Route protection
+prisma/
+├── schema.prisma       # Data model
+├── migrations/         # Versioned schema migrations
+└── seed.ts             # Idempotent database seeder
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## ☁️ Deployment
+
+Inkwell deploys cleanly to [**Vercel**](https://vercel.com/new):
+
+1. Push the repo to GitHub and import it into Vercel.
+2. Add all variables from `.env.example` in the project's **Environment Variables**.
+3. Set the build command to `npm run build` (Prisma generates on `postinstall`).
+4. Run `npm run db:deploy` against your production database to apply migrations.
+
+> Any Node-compatible host (Railway, Render, Fly.io) works too — just provision a PostgreSQL instance and set the same environment variables.
+
+## 🧭 Roadmap
+
+Ideas on deck for future iterations:
+- 🤖 AI writing assistant (titles, summaries, content suggestions)
+- 🔔 In-app notifications (likes, comments, replies)
+- ➕ Follow authors + a personalized feed
+- 🛡️ Admin moderation dashboard
+- 📧 Password reset & email verification
+- 📊 Post analytics with charts
+
+## 📄 License
+
+Released under the **MIT License** — free to use, learn from, and build upon.
+
+---
+
+<div align="center">
+Built with ❤️ using Next.js, Prisma, and TypeScript.
+</div>
