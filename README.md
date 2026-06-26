@@ -45,10 +45,12 @@
 - **Table of contents** + **reading-progress bar** generated from post headings
 - **Public author profiles** (`/author/[id]`) with bio and published work
 
-### 💬 Engagement
+### 💬 Engagement & Social
 - **Likes** and **bookmarks** with optimistic UI updates
 - A personal **Bookmarks** page to save stories for later
-- **Threaded comments** with nested replies
+- **Threaded comments** with nested replies, plus **inline editing** (with an "edited" marker)
+- **Follow authors** and a personalized **"Following" feed**
+- **In-app notifications** — a bell dropdown for likes, comments, replies, and follows
 - **View counter** per post
 - **Share buttons** — X, LinkedIn, and copy-link
 
@@ -167,8 +169,6 @@ Inkwell deploys cleanly to [**Vercel**](https://vercel.com/new):
 
 Ideas on deck for future iterations:
 - 🤖 AI writing assistant (titles, summaries, content suggestions)
-- 🔔 In-app notifications (likes, comments, replies)
-- ➕ Follow authors + a personalized feed
 - 🛡️ Admin moderation dashboard
 - 📧 Password reset & email verification
 - 📊 Post analytics with charts

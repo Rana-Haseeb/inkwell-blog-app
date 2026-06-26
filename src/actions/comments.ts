@@ -5,7 +5,11 @@ import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { ActionResult, fail, failFromZod, ok } from "@/lib/action-result";
-import { createCommentSchema } from "@/lib/validations/post";
+import {
+  createCommentSchema,
+  updateCommentSchema,
+} from "@/lib/validations/post";
+import { createNotification } from "@/lib/notifications";
 import type { CommentDTO } from "@/lib/dto";
 
 /**
@@ -38,7 +42,7 @@ export async function createComment(
 
   const post = await prisma.post.findUnique({
     where: { id: postId },
-    select: { id: true, slug: true },
+    select: { id: true, slug: true, authorId: true },
   });
   if (!post) {
     return fail("Post not found.");
@@ -46,10 +50,11 @@ export async function createComment(
 
   // For replies, the parent must exist and belong to the same post — this
   // prevents threading a reply onto a comment from a different post.
+  let parentAuthorId: string | null = null;
   if (parentId) {
     const parent = await prisma.comment.findUnique({
       where: { id: parentId },
-      select: { id: true, postId: true },
+      select: { id: true, postId: true, userId: true },
     });
 
     if (!parent) {
@@ -58,6 +63,7 @@ export async function createComment(
     if (parent.postId !== postId) {
       return fail("Reply does not belong to this post.");
     }
+    parentAuthorId = parent.userId;
   }
 
   const comment = await prisma.comment.create({
@@ -78,7 +84,87 @@ export async function createComment(
     },
   });
 
+  // Notify: a reply pings the parent comment's author; a top-level comment
+  // pings the post's author.
+  if (parentId && parentAuthorId) {
+    await createNotification({
+      type: "REPLY",
+      recipientId: parentAuthorId,
+      actorId: user.id,
+      postId,
+      commentId: comment.id,
+    });
+  } else {
+    await createNotification({
+      type: "COMMENT",
+      recipientId: post.authorId,
+      actorId: user.id,
+      postId,
+      commentId: comment.id,
+    });
+  }
+
   revalidatePath(`/posts/${post.slug}`);
+
+  return ok({
+    id: comment.id,
+    content: comment.content,
+    postId: comment.postId,
+    parentId: comment.parentId,
+    createdAt: comment.createdAt,
+    updatedAt: comment.updatedAt,
+    author: comment.user,
+  });
+}
+
+// ---------------------------------------------------------------------------
+// updateComment
+// ---------------------------------------------------------------------------
+
+/** Edit an existing comment. Only the comment's author may edit it. */
+export async function updateComment(
+  input: unknown,
+): Promise<ActionResult<CommentDTO>> {
+  const user = await getCurrentUser();
+  if (!user) {
+    return fail("You must be signed in to edit a comment.");
+  }
+
+  const parsed = updateCommentSchema.safeParse(input);
+  if (!parsed.success) {
+    return failFromZod(parsed.error);
+  }
+
+  const { commentId, content } = parsed.data;
+
+  const existing = await prisma.comment.findUnique({
+    where: { id: commentId },
+    select: { id: true, userId: true, post: { select: { slug: true } } },
+  });
+
+  if (!existing) {
+    return fail("Comment not found.");
+  }
+  // Only the original author may edit (editing is not an admin power here).
+  if (existing.userId !== user.id) {
+    return fail("You can only edit your own comments.");
+  }
+
+  const comment = await prisma.comment.update({
+    where: { id: commentId },
+    data: { content },
+    select: {
+      id: true,
+      content: true,
+      postId: true,
+      parentId: true,
+      createdAt: true,
+      updatedAt: true,
+      user: { select: { id: true, name: true, image: true } },
+    },
+  });
+
+  revalidatePath(`/posts/${existing.post.slug}`);
 
   return ok({
     id: comment.id,

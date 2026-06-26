@@ -6,6 +6,7 @@ import { Bookmark, LogOut, PenLine, PlusCircle, UserPen } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 import {
   Avatar,
   AvatarFallback,
@@ -50,6 +51,7 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
 
         <div className="flex items-center gap-2">
           <ThemeToggle />
+          <NotificationBell />
 
           <Button render={<Link href="/dashboard/create" />} size="sm">
             <PlusCircle className="size-4" />

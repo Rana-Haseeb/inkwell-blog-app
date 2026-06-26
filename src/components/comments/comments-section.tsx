@@ -5,7 +5,7 @@ import { MessageSquare } from "lucide-react";
 import { toast } from "sonner";
 
 import type { CommentDTO } from "@/lib/dto";
-import { createComment } from "@/actions/comments";
+import { createComment, updateComment } from "@/actions/comments";
 import { CommentForm } from "./comment-form";
 import { CommentItem } from "./comment-item";
 
@@ -13,12 +13,14 @@ interface CommentsSectionProps {
   postId: string;
   initialComments: CommentDTO[];
   isAuthenticated: boolean;
+  currentUserId: string | null;
 }
 
 export function CommentsSection({
   postId,
   initialComments,
   isAuthenticated,
+  currentUserId,
 }: CommentsSectionProps) {
   const [comments, setComments] = useState<CommentDTO[]>(initialComments);
 
@@ -46,6 +48,24 @@ export function CommentsSection({
 
     if (res.success) {
       setComments((prev) => [...prev, res.data]);
+      return true;
+    }
+
+    toast.error(res.error);
+    return false;
+  }
+
+  async function editComment(
+    commentId: string,
+    content: string,
+  ): Promise<boolean> {
+    const res = await updateComment({ commentId, content });
+
+    if (res.success) {
+      setComments((prev) =>
+        prev.map((c) => (c.id === commentId ? res.data : c)),
+      );
+      toast.success("Comment updated");
       return true;
     }
 
@@ -85,7 +105,9 @@ export function CommentsSection({
               comment={comment}
               childrenByParent={childrenByParent}
               onReply={(content, parentId) => addComment(content, parentId)}
+              onEdit={editComment}
               isAuthenticated={isAuthenticated}
+              currentUserId={currentUserId}
               depth={0}
             />
           ))

@@ -5,6 +5,7 @@ import { getCurrentUser } from "@/lib/auth-helpers";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/theme-toggle";
 import { SearchBar } from "@/components/blog/search-bar";
+import { NotificationBell } from "@/components/notifications/notification-bell";
 
 /** Shared public site header used by the blog feed and author profile pages. */
 export async function PublicHeader() {
@@ -22,6 +23,7 @@ export async function PublicHeader() {
 
         <nav className="flex shrink-0 items-center gap-2">
           <ThemeToggle />
+          {user ? <NotificationBell /> : null}
           {user ? (
             <Button render={<Link href="/dashboard" />} size="sm">
               Dashboard

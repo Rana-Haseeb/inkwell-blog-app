@@ -337,6 +337,7 @@ export default async function PostPage({
         postId={post.id}
         initialComments={comments}
         isAuthenticated={isAuthenticated}
+        currentUserId={viewer?.id ?? null}
       />
     </article>
   );

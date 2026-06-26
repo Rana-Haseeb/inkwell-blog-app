@@ -6,6 +6,7 @@ import { prisma } from "@/lib/prisma";
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { ActionResult, fail, failFromZod, ok } from "@/lib/action-result";
 import { postTargetSchema } from "@/lib/validations/post";
+import { createNotification, removeNotification } from "@/lib/notifications";
 
 // ---------------------------------------------------------------------------
 // toggleLike
@@ -37,7 +38,7 @@ export async function toggleLike(
 
   const post = await prisma.post.findUnique({
     where: { id: postId },
-    select: { id: true },
+    select: { id: true, authorId: true },
   });
   if (!post) {
     return fail("Post not found.");
@@ -60,6 +61,23 @@ export async function toggleLike(
     const likeCount = await tx.like.count({ where: { postId } });
     return { liked: !existing, likeCount };
   });
+
+  // Notify the author on a new like; retract the notification on un-like.
+  if (result.liked) {
+    await createNotification({
+      type: "LIKE",
+      recipientId: post.authorId,
+      actorId: user.id,
+      postId,
+    });
+  } else {
+    await removeNotification({
+      type: "LIKE",
+      recipientId: post.authorId,
+      actorId: user.id,
+      postId,
+    });
+  }
 
   revalidatePath("/");
   revalidatePath(`/posts/${postId}`);

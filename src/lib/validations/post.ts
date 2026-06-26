@@ -72,6 +72,8 @@ export const infinitePostsSchema = z.object({
   tagSlug: z.string().min(1).optional(),
   /** Free-text search across title and summary. */
   q: z.string().trim().min(1).max(100).optional(),
+  /** Restrict to posts by authors the current user follows. */
+  followingFeed: z.boolean().default(false),
   publishedOnly: z.boolean().default(true),
 });
 
@@ -87,6 +89,23 @@ export const createCommentSchema = z.object({
     .min(1, "Comment cannot be empty")
     .max(2000, "Comment must be at most 2000 characters"),
   parentId: z.string().min(1).nullish(),
+});
+
+export const updateCommentSchema = z.object({
+  commentId: z.string().min(1, "Comment id is required"),
+  content: z
+    .string()
+    .trim()
+    .min(1, "Comment cannot be empty")
+    .max(2000, "Comment must be at most 2000 characters"),
+});
+
+export const followTargetSchema = z.object({
+  userId: z.string().min(1, "User id is required"),
+});
+
+export const notificationIdSchema = z.object({
+  id: z.string().min(1, "Notification id is required"),
 });
 
 export type CreatePostInput = z.input<typeof createPostSchema>;

@@ -50,3 +50,15 @@ export interface CommentDTO {
   updatedAt: Date;
   author: PostAuthorDTO;
 }
+
+export type NotificationType = "LIKE" | "COMMENT" | "REPLY" | "FOLLOW";
+
+export interface NotificationDTO {
+  id: string;
+  type: NotificationType;
+  read: boolean;
+  createdAt: Date;
+  actor: PostAuthorDTO;
+  /** Post context (for LIKE / COMMENT / REPLY); null for FOLLOW. */
+  post: { slug: string; title: string } | null;
+}

@@ -287,6 +287,21 @@ async function main() {
   });
 
   console.log("❤️   Ensured likes and 🔖 bookmarks");
+
+  // ---------------------------------------------------------------------
+  // Follows (compound-unique on follower + following). Bob & Carol follow
+  // Alice; Alice follows Bob — enough to demo the "Following" feed.
+  // ---------------------------------------------------------------------
+  await prisma.follow.createMany({
+    data: [
+      { followerId: bob.id, followingId: alice.id },
+      { followerId: carol.id, followingId: alice.id },
+      { followerId: alice.id, followingId: bob.id },
+    ],
+    skipDuplicates: true,
+  });
+
+  console.log("➕  Ensured follow relationships");
   console.log("✅  Seeding complete.");
 }
 

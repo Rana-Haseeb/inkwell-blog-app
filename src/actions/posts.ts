@@ -312,18 +312,27 @@ export async function getInfinitePosts(
     return failFromZod(parsed.error);
   }
 
-  const { cursor, limit, authorId, tagSlug, q, publishedOnly } = parsed.data;
+  const { cursor, limit, authorId, tagSlug, q, followingFeed, publishedOnly } =
+    parsed.data;
 
   const viewer = await getCurrentUser();
   // Empty string matches no userId, so guests simply get empty like/bookmark
   // arrays while keeping the select shape (and types) static.
   const viewerId = viewer?.id ?? "";
 
+  // The "Following" feed requires a signed-in viewer; guests see nothing.
+  if (followingFeed && !viewer) {
+    return ok({ items: [], nextCursor: null, hasMore: false });
+  }
+
   const rows = await prisma.post.findMany({
     where: {
       ...(publishedOnly ? { published: true } : {}),
       ...(authorId ? { authorId } : {}),
       ...(tagSlug ? { tags: { some: { slug: tagSlug } } } : {}),
+      ...(followingFeed && viewer
+        ? { author: { followers: { some: { followerId: viewer.id } } } }
+        : {}),
       ...(q
         ? {
             OR: [

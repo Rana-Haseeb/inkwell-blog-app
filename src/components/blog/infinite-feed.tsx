@@ -16,6 +16,7 @@ export interface FeedFilter {
   authorId?: string;
   tagSlug?: string;
   q?: string;
+  followingFeed?: boolean;
 }
 
 interface InfiniteFeedProps {

@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { Eye, FileText, Heart } from "lucide-react";
+import { Eye, FileText, Heart, Users } from "lucide-react";
 
 import { prisma } from "@/lib/prisma";
+import { getCurrentUser } from "@/lib/auth-helpers";
 import { postCardSelect, toPostListItem } from "@/lib/post-dto";
 import {
   Avatar,
@@ -11,6 +12,7 @@ import {
 } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { PostCard } from "@/components/blog/post-card";
+import { FollowButton } from "@/components/author/follow-button";
 
 async function getAuthor(id: string) {
   return prisma.user.findUnique({
@@ -22,6 +24,7 @@ async function getAuthor(id: string) {
       image: true,
       role: true,
       createdAt: true,
+      _count: { select: { followers: true, following: true } },
       posts: {
         where: { published: true },
         orderBy: { createdAt: "desc" },
@@ -57,9 +60,25 @@ export default async function AuthorPage({
   params: Promise<{ id: string }>;
 }) {
   const { id } = await params;
-  const author = await getAuthor(id);
+  const [author, viewer] = await Promise.all([getAuthor(id), getCurrentUser()]);
 
   if (!author) notFound();
+
+  const isSelf = viewer?.id === author.id;
+  const isFollowing =
+    viewer && !isSelf
+      ? Boolean(
+          await prisma.follow.findUnique({
+            where: {
+              followerId_followingId: {
+                followerId: viewer.id,
+                followingId: author.id,
+              },
+            },
+            select: { id: true },
+          }),
+        )
+      : false;
 
   const posts = author.posts.map(toPostListItem);
   const totalViews = author.posts.reduce((sum, p) => sum + p.viewCount, 0);
@@ -84,11 +103,18 @@ export default async function AuthorPage({
         </Avatar>
 
         <div className="space-y-3">
-          <div className="flex flex-col items-center gap-2 sm:flex-row sm:items-center">
+          <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center">
             <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
               {author.name ?? "Anonymous"}
             </h1>
             {author.role === "ADMIN" ? <Badge>Admin</Badge> : null}
+            {!isSelf ? (
+              <FollowButton
+                targetUserId={author.id}
+                initialFollowing={isFollowing}
+                isAuthenticated={Boolean(viewer)}
+              />
+            ) : null}
           </div>
 
           {author.bio ? (
@@ -100,6 +126,19 @@ export default async function AuthorPage({
           )}
 
           <div className="flex flex-wrap items-center justify-center gap-x-5 gap-y-1 text-sm text-muted-foreground sm:justify-start">
+            <span className="inline-flex items-center gap-1.5">
+              <Users className="size-4" />
+              <span className="font-medium text-foreground">
+                {author._count.followers}
+              </span>{" "}
+              {author._count.followers === 1 ? "follower" : "followers"}
+            </span>
+            <span className="inline-flex items-center gap-1.5">
+              <span className="font-medium text-foreground">
+                {author._count.following}
+              </span>{" "}
+              following
+            </span>
             <span className="inline-flex items-center gap-1.5">
               <FileText className="size-4" />
               {posts.length} {posts.length === 1 ? "post" : "posts"}
