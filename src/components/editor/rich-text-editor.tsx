@@ -22,6 +22,7 @@ import {
   Minus,
   Quote,
   Redo,
+  Sparkles,
   Strikethrough,
   Underline as UnderlineIcon,
   Undo,
@@ -32,12 +33,15 @@ import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
 import { uploadFiles } from "@/lib/uploadthing";
+import { improveText } from "@/actions/ai";
 
 interface RichTextEditorProps {
   value?: JSONContent;
   onChange?: (content: JSONContent) => void;
   placeholder?: string;
   className?: string;
+  /** Show the "Improve with AI" toolbar action (Gemini configured). */
+  aiEnabled?: boolean;
 }
 
 /** Upload an image file via UploadThing and insert it at `pos` in the doc. */
@@ -73,9 +77,11 @@ export function RichTextEditor({
   onChange,
   placeholder = "Write your story…",
   className,
+  aiEnabled = false,
 }: RichTextEditorProps) {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const [isUploading, setIsUploading] = useState(false);
+  const [isImproving, setIsImproving] = useState(false);
 
   const editor = useEditor({
     // Required for Next.js SSR to avoid hydration mismatches.
@@ -165,6 +171,35 @@ export function RichTextEditor({
     }
     editor.chain().focus().extendMarkRange("link").setLink({ href: url }).run();
   }, [editor]);
+
+  // Rewrite the currently selected prose via Gemini and swap it in place.
+  const improveSelection = useCallback(async () => {
+    if (!editor || isImproving) return;
+    const { from, to } = editor.state.selection;
+    const selected = editor.state.doc.textBetween(from, to, " ").trim();
+    if (!selected) {
+      toast.error("Select some text to improve first.");
+      return;
+    }
+
+    setIsImproving(true);
+    const toastId = toast.loading("Improving with AI…");
+    try {
+      const res = await improveText({ text: selected, mode: "improve" });
+      if (!res.success) {
+        toast.error(res.error, { id: toastId });
+        return;
+      }
+      editor
+        .chain()
+        .focus()
+        .insertContentAt({ from, to }, res.data.text)
+        .run();
+      toast.success("Text improved", { id: toastId });
+    } finally {
+      setIsImproving(false);
+    }
+  }, [editor, isImproving]);
 
   if (!editor) {
     return (
@@ -292,6 +327,19 @@ export function RichTextEditor({
           disabled={!editor.can().redo()}
           onClick={() => editor.chain().focus().redo().run()}
         />
+
+        {aiEnabled ? (
+          <>
+            <ToolbarDivider />
+            <ToolbarButton
+              label="Improve selection with AI"
+              icon={isImproving ? Loader2 : Sparkles}
+              iconClassName={isImproving ? "animate-spin" : undefined}
+              disabled={isImproving}
+              onClick={() => void improveSelection()}
+            />
+          </>
+        ) : null}
       </div>
 
       <EditorContent editor={editor} className={className} />

@@ -22,6 +22,11 @@ export const metadata: Metadata = {
     template: "%s — Inkwell",
   },
   description: "A modern blogging platform for writers.",
+  alternates: {
+    types: {
+      "application/rss+xml": [{ url: "/feed.xml", title: "Inkwell — RSS Feed" }],
+    },
+  },
   openGraph: {
     siteName: "Inkwell",
     type: "website",

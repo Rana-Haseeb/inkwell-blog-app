@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Eye, FileText, Heart, PlusCircle, Send } from "lucide-react";
+import { BarChart3, Eye, FileText, Heart, PlusCircle, Send } from "lucide-react";
 
 import { getCurrentUser } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/prisma";
@@ -51,10 +51,16 @@ export default async function DashboardPage() {
             Manage drafts, track engagement, and publish your work.
           </p>
         </div>
-        <Button render={<Link href="/dashboard/create" />}>
-          <PlusCircle className="size-4" />
-          New Post
-        </Button>
+        <div className="flex gap-2">
+          <Button render={<Link href="/dashboard/analytics" />} variant="outline">
+            <BarChart3 className="size-4" />
+            Analytics
+          </Button>
+          <Button render={<Link href="/dashboard/create" />}>
+            <PlusCircle className="size-4" />
+            New Post
+          </Button>
+        </div>
       </div>
 
       <div className="grid grid-cols-2 gap-4 lg:grid-cols-4">

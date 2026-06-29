@@ -39,6 +39,8 @@
 
 ### ✍️ Writing & Publishing
 - **Rich-text editor** (TipTap) — headings, lists, links, and inline images
+- **AI writing assistant** (OpenRouter) — improve a selection, and generate
+  titles, a summary, or tags from the draft, right inside the editor
 - **Cover image & in-editor uploads** powered by UploadThing
 - **Tags** with a chip-style input (auto-created and reused)
 - **Draft → Publish** workflow with a live status toggle
@@ -62,6 +64,15 @@
 - **View counter** per post
 - **Share buttons** — X, LinkedIn, and copy-link
 
+### 📊 Analytics & SEO
+- **Author analytics dashboard** — views, likes, and comments over the last 30
+  days, charted with [Recharts](https://recharts.org/), plus a top-posts table
+- **Timestamped view tracking** powering the time-series (denormalized counter
+  kept for fast headline numbers)
+- **Dynamic `sitemap.xml`** — static pages, published posts, tags, and authors
+- **`robots.txt`** that keeps the dashboard, admin, and API out of the index
+- **RSS feed** at `/feed.xml`, advertised via `<link rel="alternate">`
+
 ### 🎨 Experience
 - **Light / Dark / System** theme switching (next-themes)
 - Fully **responsive** across mobile, tablet, and desktop
@@ -79,6 +90,8 @@
 | **Auth** | [Auth.js v5 / NextAuth](https://authjs.dev/) (Credentials + Google) |
 | **Styling** | [Tailwind CSS v4](https://tailwindcss.com/) · [shadcn/ui](https://ui.shadcn.com/) (Base UI) |
 | **Editor** | [TipTap](https://tiptap.dev/) |
+| **AI** | [OpenRouter](https://openrouter.ai/) (free models, e.g. `openai/gpt-oss-120b`) |
+| **Charts** | [Recharts](https://recharts.org/) |
 | **Uploads** | [UploadThing](https://uploadthing.com/) |
 | **Validation** | [Zod v4](https://zod.dev/) |
 | **Notifications** | [Sonner](https://sonner.emilkowal.ski/) |
@@ -105,6 +118,7 @@ See [`.env.example`](.env.example) for every variable you need:
 - `DATABASE_URL` — your PostgreSQL connection string
 - `NEXTAUTH_SECRET` — generate with `openssl rand -base64 32`
 - `AUTH_GOOGLE_ID` / `AUTH_GOOGLE_SECRET` — from the [Google Cloud Console](https://console.cloud.google.com/apis/credentials)
+- `OPENROUTER_API_KEY` — from [OpenRouter](https://openrouter.ai/keys) (optional; the AI assistant hides itself when unset)
 - `UPLOADTHING_TOKEN` — from your [UploadThing dashboard](https://uploadthing.com/dashboard)
 
 ### 3. Set up the database
@@ -176,9 +190,9 @@ Inkwell deploys cleanly to [**Vercel**](https://vercel.com/new):
 ## 🧭 Roadmap
 
 Ideas on deck for future iterations:
-- 🤖 AI writing assistant (titles, summaries, content suggestions)
 - 📧 Password reset & email verification (via Resend)
-- 📊 Post analytics with charts
+- 🌐 Multi-instance rate limiting & AI quotas via Upstash Redis
+- 💬 Real-time notifications (websockets / SSE)
 
 ## 📄 License
 

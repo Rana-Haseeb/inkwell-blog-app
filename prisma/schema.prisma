@@ -84,10 +84,26 @@ model Post {
   bookmarks     Bookmark[]
   tags          Tag[]          @relation("PostTags")
   notifications Notification[]
+  views         PostView[]
 
   @@index([authorId])
   @@index([slug])
   @@index([published, createdAt])
+}
+
+/// A single timestamped page-view event for a Post. The denormalized
+/// `Post.viewCount` stays the source of truth for the headline number; these
+/// rows power time-series analytics (views per day) without re-reading content.
+model PostView {
+  id String @id @default(cuid())
+
+  postId String
+  post   Post   @relation(fields: [postId], references: [id], onDelete: Cascade)
+
+  createdAt DateTime @default(now())
+
+  @@index([postId, createdAt])
+  @@index([createdAt])
 }
 
 /// A topic tag. Posts and tags form an implicit many-to-many relation; the

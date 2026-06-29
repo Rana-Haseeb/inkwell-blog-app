@@ -7,6 +7,7 @@ import { getCurrentUser } from "@/lib/auth-helpers";
 import { prisma } from "@/lib/prisma";
 import { Button } from "@/components/ui/button";
 import { PostEditorForm } from "@/components/editor/post-editor-form";
+import { isAIConfigured } from "@/lib/openrouter";
 
 const EMPTY_DOC: JSONContent = { type: "doc", content: [] };
 
@@ -71,6 +72,7 @@ export default async function EditPostPage({
 
       <PostEditorForm
         mode="edit"
+        aiEnabled={isAIConfigured()}
         initialPost={{
           id: post.id,
           title: post.title,

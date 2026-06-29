@@ -67,6 +67,7 @@ export const RATE_LIMITS = {
   register: { limit: 5, windowMs: 10 * 60_000 }, // 5 per 10 min
   comment: { limit: 8, windowMs: 60_000 }, // 8 per min
   like: { limit: 30, windowMs: 60_000 }, // 30 per min
+  ai: { limit: 15, windowMs: 60_000 }, // 15 AI generations per min (cost guard)
 } as const;
 
 /** Human-friendly "try again in N seconds/minutes" string. */

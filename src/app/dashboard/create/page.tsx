@@ -3,6 +3,7 @@ import { ArrowLeft } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { PostEditorForm } from "@/components/editor/post-editor-form";
+import { isAIConfigured } from "@/lib/openrouter";
 
 export default function CreatePostPage() {
   return (
@@ -20,7 +21,7 @@ export default function CreatePostPage() {
         <h1 className="text-2xl font-semibold tracking-tight">New post</h1>
       </div>
 
-      <PostEditorForm mode="create" />
+      <PostEditorForm mode="create" aiEnabled={isAIConfigured()} />
     </div>
   );
 }

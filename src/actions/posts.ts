@@ -289,11 +289,16 @@ export async function incrementPostView(
   }
 
   try {
-    const post = await prisma.post.update({
-      where: { id: parsed.data.postId },
-      data: { viewCount: { increment: 1 } },
-      select: { viewCount: true },
-    });
+    // Bump the denormalized counter and log a timestamped event for analytics
+    // in one atomic round-trip.
+    const [post] = await prisma.$transaction([
+      prisma.post.update({
+        where: { id: parsed.data.postId },
+        data: { viewCount: { increment: 1 } },
+        select: { viewCount: true },
+      }),
+      prisma.postView.create({ data: { postId: parsed.data.postId } }),
+    ]);
     return ok({ viewCount: post.viewCount });
   } catch {
     return fail("Post not found.");

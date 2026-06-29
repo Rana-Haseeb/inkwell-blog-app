@@ -61,6 +61,8 @@ export default async function TagPage({
       </header>
 
       <InfiniteFeed
+        // Reset the feed when navigating between tags.
+        key={tag.slug}
         initialItems={initialItems}
         initialCursor={initialCursor}
         filter={{ tagSlug: tag.slug }}

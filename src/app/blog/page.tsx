@@ -55,6 +55,9 @@ export default async function BlogPage({
       </header>
 
       <InfiniteFeed
+        // Remount when switching tabs so the feed resets to the new server
+        // page instead of keeping the previous tab's posts in state.
+        key={following ? "following" : "latest"}
         initialItems={initialItems}
         initialCursor={initialCursor}
         filter={{ followingFeed: following }}

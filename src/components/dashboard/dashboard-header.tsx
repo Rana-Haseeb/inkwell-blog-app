@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { signOut } from "next-auth/react";
 import {
+  BarChart3,
   Bookmark,
   LogOut,
   PenLine,
@@ -94,6 +95,10 @@ export function DashboardHeader({ user }: DashboardHeaderProps) {
               <DropdownMenuItem render={<Link href="/dashboard/profile" />}>
                 <UserPen className="size-4" />
                 Edit Profile
+              </DropdownMenuItem>
+              <DropdownMenuItem render={<Link href="/dashboard/analytics" />}>
+                <BarChart3 className="size-4" />
+                Analytics
               </DropdownMenuItem>
               <DropdownMenuItem render={<Link href="/dashboard/bookmarks" />}>
                 <Bookmark className="size-4" />

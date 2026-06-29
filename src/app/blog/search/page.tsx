@@ -42,6 +42,8 @@ export default async function SearchPage({
 
       {query ? (
         <InfiniteFeed
+          // Reset the feed when the query changes.
+          key={query}
           initialItems={initialItems}
           initialCursor={initialCursor}
           filter={{ q: query }}

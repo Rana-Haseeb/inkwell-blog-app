@@ -13,9 +13,15 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Card, CardContent } from "@/components/ui/card";
 import { createPost, updatePost } from "@/actions/posts";
+import { extractPlainText } from "@/lib/utils/content";
 import { RichTextEditor } from "./rich-text-editor";
 import { CoverImageUploader } from "./cover-image-uploader";
 import { TagInput } from "./tag-input";
+import {
+  GenerateSummaryButton,
+  GenerateTitleButton,
+  SuggestTagsButton,
+} from "./ai-assist";
 
 export interface PostEditorInitialValues {
   id: string;
@@ -30,11 +36,17 @@ export interface PostEditorInitialValues {
 interface PostEditorFormProps {
   mode: "create" | "edit";
   initialPost?: PostEditorInitialValues;
+  /** Whether the Gemini-powered AI assistant is configured on the server. */
+  aiEnabled?: boolean;
 }
 
 const EMPTY_DOC: JSONContent = { type: "doc", content: [] };
 
-export function PostEditorForm({ mode, initialPost }: PostEditorFormProps) {
+export function PostEditorForm({
+  mode,
+  initialPost,
+  aiEnabled = false,
+}: PostEditorFormProps) {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
@@ -85,10 +97,36 @@ export function PostEditorForm({ mode, initialPost }: PostEditorFormProps) {
     });
   }
 
+  // Plain-text view of the editor body, used as context for the AI assistant.
+  const getContent = () => extractPlainText(content);
+
+  /** Merge AI-suggested tags into the current set, deduped and capped at 8. */
+  function mergeTags(suggested: string[]) {
+    setTags((current) => {
+      const next = [...current];
+      for (const tag of suggested) {
+        if (next.length >= 8) break;
+        if (!next.some((t) => t.toLowerCase() === tag.toLowerCase())) {
+          next.push(tag);
+        }
+      }
+      return next;
+    });
+  }
+
   return (
     <div className="space-y-6">
       <div className="space-y-2">
-        <Label htmlFor="title">Title</Label>
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor="title">Title</Label>
+          {aiEnabled ? (
+            <GenerateTitleButton
+              getContent={getContent}
+              getTitle={() => title}
+              onPick={setTitle}
+            />
+          ) : null}
+        </div>
         <Input
           id="title"
           value={title}
@@ -99,7 +137,16 @@ export function PostEditorForm({ mode, initialPost }: PostEditorFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label htmlFor="summary">Summary</Label>
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor="summary">Summary</Label>
+          {aiEnabled ? (
+            <GenerateSummaryButton
+              getContent={getContent}
+              getTitle={() => title}
+              onResult={setSummary}
+            />
+          ) : null}
+        </div>
         <Textarea
           id="summary"
           value={summary}
@@ -111,7 +158,16 @@ export function PostEditorForm({ mode, initialPost }: PostEditorFormProps) {
       </div>
 
       <div className="space-y-2">
-        <Label>Tags</Label>
+        <div className="flex items-center justify-between gap-2">
+          <Label>Tags</Label>
+          {aiEnabled ? (
+            <SuggestTagsButton
+              getContent={getContent}
+              getTitle={() => title}
+              onResult={mergeTags}
+            />
+          ) : null}
+        </div>
         <TagInput value={tags} onChange={setTags} />
       </div>
 
@@ -122,7 +178,11 @@ export function PostEditorForm({ mode, initialPost }: PostEditorFormProps) {
 
       <div className="space-y-2">
         <Label>Content</Label>
-        <RichTextEditor value={content} onChange={setContent} />
+        <RichTextEditor
+          value={content}
+          onChange={setContent}
+          aiEnabled={aiEnabled}
+        />
       </div>
 
       <Card>
